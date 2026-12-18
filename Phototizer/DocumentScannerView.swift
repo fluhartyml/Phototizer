@@ -20,6 +20,7 @@ struct DocumentScannerView: UIViewControllerRepresentable {
     /// Called with one image per captured page, in capture order.
     let onFinish: ([UIImage]) -> Void
     let onCancel: () -> Void
+    let onError: (Error) -> Void
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let scanner = VNDocumentCameraViewController()
@@ -64,7 +65,7 @@ struct DocumentScannerView: UIViewControllerRepresentable {
             _ controller: VNDocumentCameraViewController,
             didFailWithError error: Error
         ) {
-            parent.onFinish([])
+            parent.onError(error)
             parent.dismiss()
         }
     }

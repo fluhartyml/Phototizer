@@ -278,3 +278,44 @@
 //                     long sentences out." The typed parts were the ones
 //                     needing exact wording — chiefly the grammar
 //                     explanation of why "Prints" read as a verb.
+
+// ============================================================================
+// MARK: - 2026-12-18 APPLE HIG & IPHONE DUO PASS (01.001–02.006)
+// ============================================================================
+//
+//  Implemented all 9 locked Amber Sheet items while preserving the minimal
+//  one-screen design and IPHONEOS_DEPLOYMENT_TARGET = 16.0:
+//
+//  - 01.001  Add-only Photos permission (.addOnly) is now checked and requested
+//            on "Scan Photos" BEFORE VisionKit opens. If already denied or
+//            restricted, "Open Settings" is shown immediately. Captured pages
+//            stay in memory (pendingImages) until saved in a single atomic
+//            PHPhotoLibrary.shared().performChanges batch (all or nothing),
+//            with a "Try Again" button on failure so scans are never lost.
+//  - 01.002  "Open Settings" (and "Try Again") use .buttonStyle(.bordered),
+//            .controlSize(.large), and .tint(.primary) for >=44 pt hit targets
+//            and full contrast compliance in Light, Dark, and Increased Contrast.
+//  - 01.003  Welcome layout lives inside a ScrollView that centers vertically
+//            when content fits and scrolls cleanly in landscape, sideways Duo,
+//            and AX3 Dynamic Type without pushing "Scan Photos" off-screen.
+//  - 02.001  Kept Apple's VNDocumentCameraViewController scanner and added the
+//            one-line tip "Turn the flash off for glossy prints." on the
+//            welcome screen.
+//  - 02.002  Constrained the welcome content column to 540 pt max width,
+//            centered horizontally for deliberate wide-screen / iPad / open
+//            Duo presentation.
+//  - 02.003  Kept IPHONEOS_DEPLOYMENT_TARGET = 16.0 and gated iOS 27.1 Duo
+//            hinge/reserved-region APIs behind #available(iOS 27.1, *).
+//  - 02.004  Uses GeometryProxy.reservedRegions(kind: .division) and
+//            View.onHingeChange (iOS 27.1+) so content stays clear of vertical
+//            (book) and horizontal (tabletop/stacked) Duo folding hinges.
+//  - 02.005  "N photographs saved" keeps the green checkmark SF Symbol and
+//            draws the label text in .primary for high contrast in Light, Dark,
+//            and Increased Contrast.
+//  - 02.006  DocumentScannerView forwards didFailWithError to an alert
+//            ("The camera couldn’t scan. Try again.") with OK plus Open
+//            Settings when camera authorization is denied or restricted.
+//  - Tests   Added PhototizerUITests (PhototizerShakedownUITests.swift) with
+//            Standard, XXXL, and AX3 Dynamic Type passes, performAccessibilityAudit(),
+//            >=44 pt hit-target checks, readable-width check, and hinge checks.
+//            6/6 passed across MW Duo (iOS 27.1) and MW 16e (iOS 27.0).

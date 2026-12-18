@@ -30,41 +30,48 @@ enum PhotoSaver {
             case .permissionDenied:
                 return "Phototizer needs permission to add photographs to your library. Turn it on in Settings, under Phototizer."
             case .writeFailed(let underlying):
-                return "A photograph could not be saved: \(underlying.localizedDescription)"
+                return "Your photographs could not be saved: \(underlying.localizedDescription)"
             }
         }
     }
 
-    /// Saves every image to the camera roll. Returns how many were written.
-    static func save(_ images: [UIImage]) async throws -> Int {
-        guard !images.isEmpty else { return 0 }
-        try await requestAddOnlyAccess()
-
-        var written = 0
-        for image in images {
-            do {
-                try await PHPhotoLibrary.shared().performChanges {
-                    PHAssetChangeRequest.creationRequestForAsset(from: image)
-                }
-                written += 1
-            } catch {
-                throw Failure.writeFailed(error)
-            }
-        }
-        return written
+    /// Current add-only Photos authorization status.
+    static func authorizationStatus() -> PHAuthorizationStatus {
+        PHPhotoLibrary.authorizationStatus(for: .addOnly)
     }
 
-    private static func requestAddOnlyAccess() async throws {
+    /// Ensures add-only Photos permission before scanning or saving.
+    /// Returns true when authorized (or limited), false when denied/restricted.
+    static func requestAddOnlyAccessIfNeeded() async -> Bool {
         switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
         case .authorized, .limited:
-            return
+            return true
         case .notDetermined:
-            let granted = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-            guard granted == .authorized || granted == .limited else {
-                throw Failure.permissionDenied
-            }
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            return status == .authorized || status == .limited
         default:
+            return false
+        }
+    }
+
+    /// Saves the entire scanned stack as one atomic batch (all or nothing).
+    /// Returns the number of photographs written.
+    static func save(_ images: [UIImage]) async throws -> Int {
+        guard !images.isEmpty else { return 0 }
+        let granted = await requestAddOnlyAccessIfNeeded()
+        guard granted else {
             throw Failure.permissionDenied
+        }
+
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                for image in images {
+                    PHAssetChangeRequest.creationRequestForAsset(from: image)
+                }
+            }
+            return images.count
+        } catch {
+            throw Failure.writeFailed(error)
         }
     }
 }
