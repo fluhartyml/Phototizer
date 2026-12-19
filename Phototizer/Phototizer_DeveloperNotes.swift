@@ -319,3 +319,40 @@
 //            Standard, XXXL, and AX3 Dynamic Type passes, performAccessibilityAudit(),
 //            >=44 pt hit-target checks, readable-width check, and hinge checks.
 //            6/6 passed across MW Duo (iOS 27.1) and MW 16e (iOS 27.0).
+
+// ============================================================================
+// MARK: - 2026-12-19 APP ICON — LIQUID GLASS .icon BUNDLE (CONCEPT B, VIEWFINDER FRAME)
+// ============================================================================
+//
+//  Michael reviewed three Liquid Glass icon concepts (A Fanned Photo Stack,
+//  B Viewfinder Frame, C Gallery Tiles) and picked Concept B.
+//
+//  - New: Phototizer/AppIcon.icon/ (Icon Composer bundle)
+//      icon.json                      ocean-to-teal gradient fill (Light) and a
+//                                     deep dark-teal gradient fill (Dark);
+//                                     group 1 = print, group 2 = viewfinder corners
+//      Assets/print-card.svg          white rounded print, tilted -8°, photo window
+//      Assets/print-landscape.svg     geometric sky / sun / two mountain ranges
+//      Assets/viewfinder-corners.svg  four rounded glass viewfinder corners
+//    No phone bezel and no literal photograph.
+//  - Removed: Assets.xcassets/AppIcon.appiconset (old bezel + photo icon).
+//    Xcode 27.1 picks up AppIcon.icon automatically because the target uses a
+//    file-system-synchronized group; project.pbxproj needed no edit and
+//    ASSETCATALOG_COMPILER_APPICON_NAME stays AppIcon.
+//  - With both the .icon and the old appiconset present, the build succeeded
+//    with no duplicate-name warning and the .icon won. The old set was removed
+//    so there is only one source for AppIcon.
+//  - actool (--minimum-deployment-target 16.0) compiles AppIcon.icon into the
+//    Liquid Glass icon stacks (Light, Dark, Tintable) AND the flattened
+//    legacy AppIcon images plus loose AppIcon60x60@2x / AppIcon76x76@2x~ipad,
+//    so iOS 16–18 fallback icons come from the same design. Deployment target
+//    stays 16.0.
+//  - Verified: clean Debug and Release builds for generic iOS Simulator and
+//    generic iOS, 0 errors. The only "warning:" line is the pre-existing
+//    appintentsmetadataprocessor message "Metadata extraction skipped, no
+//    AppIntents.framework dependency found". Renders checked with Icon
+//    Composer's ictool for Default, Dark, ClearLight, ClearDark, TintedLight,
+//    and TintedDark.
+//  - Note: the older standing rule "Light and dark app icons only — never
+//    tinted" is superseded for this icon by Michael's choice of the Liquid
+//    Glass design, which provides Clear and Tinted appearances natively.
